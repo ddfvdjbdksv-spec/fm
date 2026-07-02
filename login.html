@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تسجيل الدخول - منصة الأمين</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Tajawal:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root { --primary:#C8A96E; --primary-dark:#8B6914; --accent:#f5a623; --accent2:#ff6b9d; --teal:#0EA5A4; --teal-dark:#0B7A79; --teal-glow:rgba(14,165,164,.15); --blue:#2D7DD2; --blue-dark:#1E5FA8; --success:#2ed573; --danger:#ff4757; --bg:#FDF8F0; --card:#fff; --text:#0f172a; --text2:#475569; --border:#E8D5A3; }
+[data-theme="dark"] { --bg:#1a1209; --card:#2a1f0f; --text:#e2eaf4; --text2:#b89a6a; --border:#3d2e10; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Cairo',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; transition:background .3s,color .3s; }
+
+nav { padding:0 48px; height:72px; background:var(--card); border-bottom:none; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 12px rgba(139,105,20,.08); position:relative; }
+nav::after {
+  content:'';
+  position:absolute; right:0; bottom:-2px; left:0;
+  height:2px;
+  background: linear-gradient(90deg,
+    var(--border) 0%,
+    var(--primary) 18%,
+    #fff7e0 32%,
+    var(--accent) 42%,
+    var(--teal) 50%,
+    var(--primary) 58%,
+    var(--border) 75%,
+    var(--border) 100%);
+  background-size: 220% 100%;
+  animation: navShine 5s linear infinite;
+}
+[data-theme="dark"] nav::after {
+  background: linear-gradient(90deg,
+    var(--border) 0%,
+    var(--primary) 18%,
+    #ffe9b0 32%,
+    var(--accent) 42%,
+    var(--primary) 58%,
+    var(--border) 75%,
+    var(--border) 100%);
+  background-size: 220% 100%;
+}
+@keyframes navShine {
+  0% { background-position: 0% 0; }
+  100% { background-position: -220% 0; }
+}
+.nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+.nav-logo-box { width:46px; height:46px; background:linear-gradient(135deg,var(--primary),var(--primary-dark)); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; color:white; font-weight:900; position:relative; overflow:hidden; box-shadow:0 4px 14px rgba(139,105,20,0.3); }
+.nav-logo-box::before { content:''; position:absolute; top:-50%; left:-90%; width:50%; height:200%; background:linear-gradient(120deg,transparent,rgba(255,255,255,0.55),transparent); transform:rotate(20deg); animation:logoSheen 4.5s ease-in-out infinite; z-index: 2; }
+.nav-logo-box, .welcome-logo { overflow: hidden; }
+.nav-logo-box img, .welcome-logo img { width: 100%; height: 100%; object-fit: cover; display: block; position: relative; z-index: 1; }
+@keyframes logoSheen { 0%,60%{left:-90%} 100%{left:160%} }
+.nav-brand { font-family:'Tajawal',sans-serif; font-size:19px; font-weight:900; color:var(--primary); }
+.nav-sub { font-size:10px; color:var(--text2); display:block; margin-top:-3px; }
+.theme-btn { width:40px; height:40px; border-radius:10px; background:var(--bg); border:2px solid var(--border); cursor:pointer; font-size:17px; }
+
+.page-wrap { flex:1; position:relative; min-height:calc(100vh - 72px); }
+
+/* ── HERO (top image — 50% of viewport on mobile) ── */
+.auth-hero {
+  position:relative;
+  width:100%;
+  height:50vh;
+  min-height:320px;
+  max-height:520px;
+  overflow:hidden;
+  background:#0d0d0d;
+}
+.auth-hero-img {
+  position:absolute; inset:0;
+  width:100%; height:100%;
+  object-fit:cover; object-position:top center;
+  display:block;
+  opacity:0;
+  transition:opacity .35s ease;
+}
+.auth-hero-img.active { opacity:1; position:relative; }
+.auth-hero-img:not(.active) { display:none; }
+.auth-hero::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(to top, var(--bg) 0%, rgba(0,0,0,0) 28%);
+  pointer-events:none;
+}
+
+/* ── RIGHT/FORM PANEL ── */
+.right-panel { display:flex; justify-content:center; padding:0 20px 48px; margin-top:-32px; position:relative; z-index:2; }
+.login-box {
+  width:100%; max-width:460px;
+  background:var(--card);
+  border-radius:28px 28px 22px 22px;
+  padding:32px 26px 30px;
+  box-shadow:0 -8px 0 rgba(0,0,0,0), 0 20px 50px rgba(139,105,20,.16), 0 2px 0 rgba(0,0,0,.02);
+  border:1px solid rgba(200,169,110,.16);
+}
+
+.login-header { text-align:center; margin-bottom:26px; }
+.login-title { font-family:'Tajawal',sans-serif; font-size:26px; font-weight:900; margin-bottom:6px; }
+.login-sub { font-size:14px; color:var(--text2); }
+
+@media(min-width:680px){
+  .right-panel { margin-top:-48px; padding-bottom:64px; }
+  .login-box { padding:40px 38px 36px; }
+  .login-title { font-size:30px; }
+  .login-sub { font-size:15px; }
+}
+
+.form-grp { margin-bottom:18px; }
+.form-label { display:block; font-weight:700; font-size:13.5px; margin-bottom:8px; color:var(--text2); }
+.input-wrap { position:relative; }
+.input-ico { position:absolute; top:50%; transform:translateY(-50%); right:16px; font-size:16px; pointer-events:none; z-index:2; opacity:.75; }
+.form-input {
+  width:100%; padding:15px 46px 15px 16px;
+  border:1.5px solid var(--border); border-radius:14px;
+  font-family:'Cairo',sans-serif; font-size:15px;
+  background:var(--bg); color:var(--text);
+  outline:none; transition:border-color .2s,box-shadow .2s,background .2s;
+}
+.form-input::placeholder { color:var(--text2); opacity:.65; }
+.form-input:focus { border-color:var(--primary); box-shadow:0 0 0 4px rgba(200,169,110,.14); background:var(--card); }
+.eye-toggle { position:absolute; top:50%; transform:translateY(-50%); left:14px; background:none; border:none; cursor:pointer; font-size:16px; color:var(--text2); z-index:2; }
+
+.forgot-row { text-align:left; margin-top:9px; }
+.forgot-link { color:var(--accent); font-size:13px; font-weight:700; text-decoration:none; }
+.forgot-link:hover { text-decoration:underline; }
+
+.remember-row { display:flex; align-items:center; gap:9px; margin:4px 0 22px; }
+.remember-row input[type="checkbox"] { width:18px; height:18px; accent-color:var(--primary); cursor:pointer; border-radius:5px; }
+.remember-row label { font-size:14px; color:var(--text2); cursor:pointer; }
+
+.btn-login-submit {
+  width:100%; padding:15px;
+  background: linear-gradient(135deg, #D4A843, #C8A96E, #8B6914);
+  color:white; border:none; border-radius:14px;
+  font-family:'Cairo',sans-serif; font-weight:800; font-size:16px;
+  cursor:pointer;
+  transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.12s ease;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  position:relative; overflow:hidden; isolation:isolate;
+  transform: translateY(0);
+  box-shadow:
+    0 6px 0 #5C4008,
+    0 10px 22px rgba(139,105,20,.38),
+    inset 0 1px 0 rgba(255,255,255,.25);
+  text-shadow: 0 1px 2px rgba(0,0,0,.2);
+}
+.btn-login-submit::before { content:''; position:absolute; top:0; left:-80%; width:60%; height:100%; background:linear-gradient(120deg,transparent,rgba(255,255,255,0.4),transparent); transform:skewX(-20deg); transition:left .65s ease; z-index:1; pointer-events:none; }
+.btn-login-submit:hover::before { left:120%; }
+.btn-login-submit:hover { transform:translateY(-3px); box-shadow: 0 9px 0 #4a3306, 0 16px 32px rgba(139,105,20,.46), inset 0 1px 0 rgba(255,255,255,.3); }
+.btn-login-submit:active { transform:translateY(5px); box-shadow: 0 1px 0 #5C4008, 0 4px 10px rgba(139,105,20,.3); }
+.btn-spinner { display:none; width:18px; height:18px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin .6s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+.divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--text2); font-size:13px; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+.register-row { text-align:center; font-size:14px; color:var(--text2); }
+.register-row a { color:var(--primary); font-weight:800; text-decoration:none; }
+.register-row a:hover { text-decoration:underline; }
+
+.admin-hint {
+  margin-top:24px; padding:14px 18px;
+  background:rgba(200,169,110,.06); border:1px solid rgba(200,169,110,.2);
+  border-radius:12px; font-size:13px; color:var(--text2); text-align:center;
+}
+.admin-hint strong { color:var(--primary); }
+
+/* ALERTS */
+.alert { display:none; padding:14px 18px; border-radius:12px; font-size:14px; font-weight:600; margin-bottom:20px; animation:slideDown .3s; }
+@keyframes slideDown { from{opacity:0;transform:translateY(-10px)} to{opacity:1;transform:translateY(0)} }
+.alert.err { background:#fff0f3; color:#c0392b; border:1.5px solid #ffd0d8; }
+[data-theme="dark"] .alert.err { background:#2d1518; border-color:#7b2d36; color:#ff8896; }
+.alert.ok { background:#f0fff6; color:#27ae60; border:1.5px solid #b3f5d1; }
+[data-theme="dark"] .alert.ok { background:#0e2318; border-color:#1a6640; color:#4ddb8a; }
+
+@media(max-width:900px) { .right-panel{padding:0 16px 40px;} }
+
+/* ── CHOICE SCREEN ── */
+.choice-screen {
+  position:fixed; inset:0; z-index:999;
+  background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+.choice-box {
+  background:var(--card); border-radius:24px;
+  box-shadow:0 20px 60px rgba(139,105,20,.18);
+  padding:40px 36px; max-width:460px; width:100%; text-align:center;
+  position:relative; overflow:hidden;
+  animation:choiceUp .4s cubic-bezier(.34,1.56,.64,1);
+}
+.choice-box::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg, var(--primary-dark), var(--primary), var(--teal), var(--primary), var(--primary-dark));
+  background-size:200% 100%;
+  animation:navShine 4.5s linear infinite;
+}
+@keyframes choiceUp { from{transform:translateY(40px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+.choice-icon { font-size:48px; margin-bottom:14px; }
+.choice-title { font-family:'Tajawal',sans-serif; font-size:25px; font-weight:900; margin-bottom:8px; color:var(--text); }
+.choice-sub { font-size:14px; color:var(--text2); margin-bottom:30px; line-height:1.7; }
+.choice-btn {
+  display:flex; align-items:center; gap:14px;
+  width:100%; padding:16px 18px; margin-bottom:14px;
+  background:var(--bg); border:2px solid var(--border);
+  border-radius:16px; cursor:pointer;
+  font-family:'Cairo',sans-serif; font-size:15px; font-weight:700;
+  color:var(--text); text-align:right;
+  transition:all .22s cubic-bezier(.34,1.56,.64,1);
+}
+.choice-btn:hover { transform:translateY(-3px); }
+.choice-btn-iconbox {
+  width:46px; height:46px; flex-shrink:0; border-radius:13px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; color:#fff; box-shadow:0 6px 16px rgba(0,0,0,.15);
+}
+.choice-btn.center-btn { border-color:var(--primary); background:rgba(200,169,110,.07); }
+.choice-btn.center-btn .choice-btn-iconbox { background:linear-gradient(135deg,#E8BC5A,var(--primary),var(--primary-dark)); }
+.choice-btn.center-btn:hover { border-color:var(--primary); box-shadow:0 10px 26px rgba(139,105,20,.18); }
+
+.choice-btn.normal-btn { border-color:var(--teal); background:rgba(14,165,164,.06); }
+.choice-btn.normal-btn .choice-btn-iconbox { background:linear-gradient(135deg,#14C4C2,var(--teal),var(--teal-dark)); }
+.choice-btn.normal-btn:hover { border-color:var(--teal); box-shadow:0 10px 26px rgba(14,165,164,.18); }
+
+.choice-btn-txt { flex:1; }
+.choice-btn-title { font-weight:900; font-size:16px; margin-bottom:3px; color:var(--text); }
+.choice-btn-sub { font-size:12px; color:var(--text2); font-weight:500; }
+
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" href="alamin-premium.css">
+</head>
+<body>
+
+<!-- ══ شاشة الاختيار ══ -->
+<div class="choice-screen" id="choiceScreen">
+  <div class="choice-box">
+    <div class="choice-icon">🔐</div>
+    <div class="choice-title">تسجيل الدخول لمنصة الأمين</div>
+    <div class="choice-sub">اختار الطريقة الأنسب ليك عشان ندخّلك بسرعة</div>
+
+    <button class="choice-btn center-btn" onclick="chooseCenter()">
+      <span class="choice-btn-iconbox">🔑</span>
+      <div class="choice-btn-txt">
+        <div class="choice-btn-title">معايا كود السنتر</div>
+        <div class="choice-btn-sub">هتدخل بالكود اللي معاك مباشرة</div>
+      </div>
+      <span style="font-size:18px;color:var(--primary)">←</span>
+    </button>
+
+    <button class="choice-btn normal-btn" onclick="chooseNormal()">
+      <span class="choice-btn-iconbox">📱</span>
+      <div class="choice-btn-txt">
+        <div class="choice-btn-title">مش معايا كود السنتر</div>
+        <div class="choice-btn-sub">سجّل دخولك برقم الموبايل وكلمة المرور</div>
+      </div>
+      <span style="font-size:18px;color:var(--teal)">←</span>
+    </button>
+
+    <div style="margin-top:14px;font-size:13px;color:var(--text2)">
+      لسه معملتش حساب؟ <a href="register.html" style="color:var(--primary);font-weight:800;">اعمل حساب جديد</a>
+    </div>
+  </div>
+</div>
+
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-box">
+      <img src="ايقونة الواجهه.jpeg" alt="الأمين">
+    </div>
+    <div><span class="nav-brand">الأمين</span><span class="nav-sub">في اللغة العربية</span></div>
+  </a>
+  <button class="theme-btn" onclick="toggleTheme()">🌙</button>
+</nav>
+
+<div class="page-wrap">
+  <!-- HERO -->
+  <div class="auth-hero">
+    <img class="auth-hero-img active" id="heroLogin" src="hero-login.png" alt="سجّل دخولك الآن">
+    <img class="auth-hero-img" id="heroCenter" src="hero-center-code.png" alt="أدخل كود السنتر">
+  </div>
+
+  <!-- FORM -->
+  <div class="right-panel">
+    <div class="login-box">
+      <div class="login-header">
+        <div class="login-title">سجّل دخولك</div>
+        <div class="login-sub">ادخل بياناتك وابدأ المذاكرة على طول!</div>
+      </div>
+
+
+      <div class="alert" id="alertBox"></div>
+
+      <div class="form-grp" id="phoneGroup">
+        <label class="form-label">رقم الموبايل</label>
+        <div class="input-wrap">
+          <span class="input-ico">📱</span>
+          <input class="form-input" type="tel" id="phoneInp" placeholder="ادخل رقم الموبايل" autocomplete="tel">
+        </div>
+      </div>
+
+      <div class="form-grp" id="passGroup">
+        <label class="form-label">كلمة المرور</label>
+        <div class="input-wrap">
+          <span class="input-ico">🔒</span>
+          <input class="form-input" type="password" id="passInp" placeholder="ادخل كلمة المرور">
+          <button class="eye-toggle" onclick="toggleEye()" id="eyeBtn">👁️</button>
+        </div>
+        <div class="forgot-row"><a href="forgot-password.html" class="forgot-link">نسيت كلمة المرور؟</a></div>
+      </div>
+
+      <div class="form-grp" id="codeGroup" style="display:none;">
+        <label class="form-label">كود الطالب</label>
+        <div class="input-wrap">
+          <span class="input-ico">🔑</span>
+          <input class="form-input" type="text" id="codeInp" placeholder="ادخل الكود الخاص بك">
+        </div>
+      </div>
+
+      <div class="remember-row">
+        <input type="checkbox" id="rememberMe">
+        <label for="rememberMe">ابقى متسجّل دخول</label>
+      </div>
+
+      <button class="btn-login-submit" onclick="doLogin()" id="loginBtn">
+        <span id="loginBtnText">دخول 🚀</span>
+        <div class="btn-spinner" id="loginSpinner"></div>
+      </button>
+
+      <div class="divider">أو</div>
+      <div class="register-row" id="toggleLoginMode" style="cursor:pointer; color:var(--primary); font-weight:800; text-align:center; margin-bottom:10px;" onclick="toggleLoginMode()">لدي كود من السنتر؟ اضغط هنا</div>
+      <div class="register-row">مش عندك حساب؟ <a href="register.html">اعمل حساب جديد!</a></div>
+
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ── تبديل صورة الهيدر والعنوان حسب وضع الدخول ──
+function setHeroMode(mode) {
+  const heroLogin = document.getElementById('heroLogin');
+  const heroCenter = document.getElementById('heroCenter');
+  const title = document.querySelector('.login-title');
+  const sub = document.querySelector('.login-sub');
+  if (mode === 'code') {
+    heroLogin.classList.remove('active');
+    heroCenter.classList.add('active');
+    title.textContent = 'إدخل كود السنتر';
+    sub.textContent = 'ادخل الكود اللي معاك وابدأ المذاكرة على طول!';
+  } else {
+    heroCenter.classList.remove('active');
+    heroLogin.classList.add('active');
+    title.textContent = 'سجّل دخولك';
+    sub.textContent = 'ادخل بياناتك وابدأ المذاكرة على طول!';
+  }
+}
+
+// ── شاشة الاختيار ──
+function chooseCenter() {
+  document.getElementById('choiceScreen').style.display = 'none';
+  // افتح مباشرة بنموذج الكود
+  loginMode = 'code';
+  document.getElementById('codeGroup').style.display = 'block';
+  document.getElementById('phoneGroup').style.display = 'none';
+  document.getElementById('passGroup').style.display = 'none';
+  document.getElementById('toggleLoginMode').textContent = 'العودة لتسجيل الدخول برقم الموبايل';
+  setHeroMode('code');
+  setTimeout(() => document.getElementById('codeInp')?.focus(), 100);
+}
+function chooseNormal() {
+  // مش معايا كود — افتح فورم الدخول العادي (رقم الهاتف + كلمة المرور)
+  document.getElementById('choiceScreen').style.display = 'none';
+  loginMode = 'phone';
+  document.getElementById('phoneGroup').style.display = 'block';
+  document.getElementById('passGroup').style.display = 'block';
+  document.getElementById('codeGroup').style.display = 'none';
+  setHeroMode('phone');
+  setTimeout(() => document.getElementById('phoneInp')?.focus(), 100);
+}
+
+// إخفاء شاشة الاختيار لو في URL كود أو redirect، أو فتح كود السنتر مباشرة لو جاي من مسار التسجيل
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('code') || params.get('skip')) {
+    document.getElementById('choiceScreen').style.display = 'none';
+  } else if (params.get('center')) {
+    chooseCenter();
+  }
+})();
+
+
+
+function toggleTheme(){
+  const h=document.documentElement;
+  const dark=h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme',dark?'light':'dark');
+  document.querySelector('.theme-btn').textContent=dark?'🌙':'☀️';
+  localStorage.setItem('alamin_theme',dark?'light':'dark');
+}
+const t=localStorage.getItem('alamin_theme');
+if(t){document.documentElement.setAttribute('data-theme',t);document.querySelector('.theme-btn').textContent=t==='dark'?'☀️':'🌙';}
+
+function toggleEye(){
+  const i=document.getElementById('passInp');
+  const b=document.getElementById('eyeBtn');
+  i.type=i.type==='password'?'text':'password';
+  b.textContent=i.type==='password'?'👁️':'🙈';
+}
+
+function showAlert(msg,type){
+  const a=document.getElementById('alertBox');
+  a.textContent=msg; a.className='alert '+(type==='error'?'err':'ok');
+  a.style.display='block';
+  setTimeout(()=>a.style.display='none',4000);
+}
+
+function setLoading(v){
+  document.getElementById('loginBtnText').style.display=v?'none':'block';
+  document.getElementById('loginSpinner').style.display=v?'block':'none';
+  document.getElementById('loginBtn').disabled=v;
+}
+
+let loginMode = 'phone';
+function toggleLoginMode() {
+  if (loginMode === 'phone') {
+    loginMode = 'code';
+    document.getElementById('phoneGroup').style.display = 'none';
+    document.getElementById('passGroup').style.display = 'none';
+    document.getElementById('codeGroup').style.display = 'block';
+    document.getElementById('toggleLoginMode').textContent = 'العودة لتسجيل الدخول برقم الموبايل';
+    setHeroMode('code');
+  } else {
+    loginMode = 'phone';
+    document.getElementById('phoneGroup').style.display = 'block';
+    document.getElementById('passGroup').style.display = 'block';
+    document.getElementById('codeGroup').style.display = 'none';
+    document.getElementById('toggleLoginMode').textContent = 'لدي كود من السنتر؟ اضغط هنا';
+    setHeroMode('phone');
+  }
+}
+
+async function doLogin(){
+  if (loginMode === 'code') {
+    const code = document.getElementById('codeInp').value.trim().toUpperCase();
+    if(!code){showAlert('❌ من فضلك ادخل الكود الخاص بك','error');return;}
+    setLoading(true);
+    try {
+      // ── أولاً: البحث في centerStudents بالكود (الطريقة الجديدة) ──
+      const centerSnap = await db.collection('centerStudents')
+        .where('centerCode', '==', code).limit(1).get();
+
+      if (!centerSnap.empty) {
+        const doc = centerSnap.docs[0];
+        const user = doc.data();
+        user.id        = doc.id;
+        user.role      = 'student';
+        user.type      = 'center';
+        user.centerCode = code;
+        localStorage.setItem('alamin_current', JSON.stringify(user));
+        showAlert('✅ أهلاً بيك يا ' + (user.name || user.fullName || 'طالب') + '! جاري التوجيه...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+        return;
+      }
+
+      // ── ثانياً: البحث في students بالـ doc ID (الطريقة القديمة) ──
+      const docRef  = db.collection('students').doc(code);
+      const docSnap = await docRef.get();
+      if(docSnap.exists) {
+        const user = docSnap.data();
+        user.id   = code;
+        user.role = 'student';
+        localStorage.setItem('alamin_current', JSON.stringify(user));
+        showAlert('✅ أهلاً بيك يا '+ (user.name || 'طالب') +'! جاري التوجيه...','success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+        return;
+      }
+
+      // ── ثالثاً: البحث في students بحقل qrCode أو offlineCode ──
+      const qrSnap = await db.collection('students')
+        .where('qrCode', '==', code).limit(1).get();
+      if (!qrSnap.empty) {
+        const doc  = qrSnap.docs[0];
+        const user = doc.data();
+        user.id   = doc.id;
+        user.role = 'student';
+        localStorage.setItem('alamin_current', JSON.stringify(user));
+        showAlert('✅ أهلاً بيك يا ' + (user.name || 'طالب') + '! جاري التوجيه...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+        return;
+      }
+
+      // لا يوجد نتيجة
+      showAlert('❌ الكود غير صحيح أو غير مسجل — تأكد من الكود وحاول تاني', 'error');
+      setLoading(false);
+
+    } catch(err) {
+       console.error(err);
+       showAlert('❌ حدث خطأ في الاتصال بقاعدة البيانات','error');
+       setLoading(false);
+    }
+  } else {
+    const phone=document.getElementById('phoneInp').value.trim();
+    const pass=document.getElementById('passInp').value;
+    if(!phone||!pass){showAlert('❌ من فضلك ادخل رقم الموبايل وكلمة المرور','error');return;}
+
+    setLoading(true);
+    // Admin login
+    if(phone==='2026'&&pass==='2027'){
+      localStorage.setItem('alamin_current',JSON.stringify({id:0,name:'الأستاذ الأمين',phone:'01000000000',role:'admin'}));
+      showAlert('✅ أهلاً بك يا أدمن! جاري التوجيه...','success');
+      setTimeout(()=>window.location.href='dashboard.html',1000);
+      return;
+    }
+    
+    // Check Firebase for phone + pass
+    try {
+      const snapshot = await db.collection('students').where('phone', '==', phone).where('password', '==', pass).get();
+      if (!snapshot.empty) {
+        const userDoc = snapshot.docs[0];
+        const user = userDoc.data();
+        user.id = userDoc.id;
+        user.role = 'student';
+        localStorage.setItem('alamin_current',JSON.stringify(user));
+        showAlert('✅ أهلاً بيك يا '+(user.name || user.firstName || 'طالب')+'! جاري التوجيه...','success');
+        setTimeout(()=>window.location.href='index.html',1000);
+      } else {
+        // Fallback to local storage users
+        const users=JSON.parse(localStorage.getItem('alamin_users')||'[]');
+        const user=users.find(u=>u.phone===phone&&u.password===pass);
+        if(user){
+          user.role='student';
+          localStorage.setItem('alamin_current',JSON.stringify(user));
+          showAlert('✅ أهلاً بيك يا '+user.firstName+'! جاري التوجيه...','success');
+          setTimeout(()=>window.location.href='index.html',1000);
+        } else {
+          showAlert('❌ رقم الموبايل أو كلمة المرور غلط!','error');
+          setLoading(false);
+        }
+      }
+    } catch (err) {
+        console.error(err);
+        showAlert('❌ حدث خطأ في الاتصال بقاعدة البيانات','error');
+        setLoading(false);
+    }
+  }
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// ── قراءة الكود من الـ URL تلقائياً ──
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('code');
+  if (code) {
+    // فعّل mode الكود
+    loginMode = 'code';
+    document.getElementById('codeGroup').style.display = 'block';
+    document.getElementById('phoneGroup') && (document.getElementById('phoneGroup').style.display = 'none');
+    document.getElementById('passGroup') && (document.getElementById('passGroup').style.display = 'none');
+    setHeroMode('code');
+    // حط الكود في الحقل
+    const inp = document.getElementById('codeInp');
+    if (inp) {
+      inp.value = code;
+      inp.style.background = '#f0fdf4';
+      inp.style.borderColor = '#34d399';
+    }
+    // لو فيه زرار toggle غيّر نصه
+    const toggle = document.getElementById('toggleLoginMode');
+    if (toggle) toggle.style.display = 'none';
+  }
+})();
+</script>
+
+<!-- Developer Footer -->
+<div style="text-align:center; padding:28px 20px 20px; margin-top:40px; border-top:2px solid rgba(0,180,216,0.2);">
+  <a href="https://wa.me/201001352771" target="_blank" 
+     style="display:inline-block; text-decoration:none; font-family:Cairo,sans-serif; font-size:14px; color:#94a3b8; direction:rtl;">
+    تم التصميم والتطوير بواسطة&nbsp;
+    <span style="font-size:16px; font-weight:900; background:linear-gradient(135deg,#00b4d8,#f5a623); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:.5px;"><span style="color:#00b4d8; font-size:13px; font-weight:700; margin-left:4px;">ENG/</span>Ahmed Amr Abou El-Hag</span>
+  </a>
+</div>
+</body>
+</html>
